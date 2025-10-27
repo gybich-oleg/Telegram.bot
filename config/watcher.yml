@@ -1,0 +1,7 @@
+telegram:
+  bot_token: "8074638803:AAGxnFOXAQfQIf5X9tC2TRTdd06Xj2gGecw"
+  chat_id: "2067575622"
+
+websocket:
+  url: "ws://162.120.187.48:8088/ws"
+  subscribe_channel: "event:events:*"
