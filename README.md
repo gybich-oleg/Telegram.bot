@@ -1,23 +1,38 @@
 # Wildcore PonBoxDown Notifier
 
-PHP-скрипт, який слухає WebSocket системи Wildcore та надсилає повідомлення у Telegram при події `pon_box_down`.
+Простий PHP-скрипт для моніторингу WebSocket системи Wildcore.  
+Надсилає повідомлення у Telegram при події `pon_box_down` або інших важливих подіях мережі.
 
 ---
 
-## ⚙️ Вимоги
-- PHP 8.2+ або Docker
-- Composer
-- Токен Telegram-бота
-- Chat ID (канал або користувач)
+##Що робить скрипт
+
+1. Підключається до WebSocket Wildcore
+2. Слухає події у реальному часі
+3. Відправляє у Telegram повідомлення, якщо:
+    - упав провайдер (`event:provider:failed`)
+    - провайдер відновився (`event:provider:ok`)
+    - почалась або закінчилась перевірка (`event:poller:started`, `event:poller:finished`)
+    - впав PON-бокс (`event:pon_box_down`)
 
 ---
 
-## 🔧 Конфігурація
-Створи файл `config.yaml`:
+## Вимоги
 
-```yaml
-websocket_url: "wss://wildcore.example.com/ws"
-telegram_token: "YOUR_TELEGRAM_BOT_TOKEN"
-telegram_chat_id: "YOUR_TELEGRAM_CHAT_ID"
-# Команда, яка буде виконуватись при запуску контейнера
-CMD ["php", "index.php"]
+- PHP **8.2+**
+- **Composer**
+- Активний Telegram бот і chat_id
+- (опціонально) Docker
+
+---
+
+## Установка
+
+```bash
+git clone https://github.com/gybich-oleg/Telegram.bot.git
+cd Telegram.bot
+composer install
+
+## Запуск php index.php
+
+## Через Docker docker compose up -d

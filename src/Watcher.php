@@ -7,62 +7,75 @@ use Exception;
 class Watcher
 {
     private string $url;
-    private string $channel;
     private TelegramNotifier $telegram;
 
-    public function __construct(string $url, string $channel, TelegramNotifier $telegram)
+    public function __construct(string $url, TelegramNotifier $telegram)
     {
         $this->url = $url;
-        $this->channel = $channel;
         $this->telegram = $telegram;
     }
 
     public function run(): void
     {
-        echo "Підключаюсь до WebSocket...\n";
+        $this->telegram->sendMessage("Підключення до WebSocket");
 
-        try {
-            // 1️Створюємо клієнта WebSocket
-            $client = new Client($this->url, [
-                'timeout' => 10
-            ]);
+        while (true) {
+            try {
+                $client = new Client($this->url, [
+                    'timeout' => 60,
+                    'context' => stream_context_create([
+                        'ssl' => [
+                            'verify_peer' => false,
+                            'verify_peer_name' => false,
+                        ]
+                    ])
+                ]);
 
-            // 2️Відправляємо підписку на канал
-            $payload = json_encode([
-                'event' => 'subscribe',
-                'channel' => $this->channel
-            ]);
-            $client->send($payload);
-            echo "Підписався на канал: {$this->channel}\n";
+                $this->telegram->sendMessage("Підключено до {$this->url}");
 
-            // 3️Слухаємо події
-            while (true) {
-                $message = $client->receive();
+                $lastPing = time();
 
-                // Декодуємо JSON, що прийшов
-                $data = json_decode($message, true);
+                while (true) {
+                    // ping кожні 30 секунд
+                    if (time() - $lastPing >= 30) {
+                        $client->send(json_encode(['action' => 'ping']));
+                        $lastPing = time();
+                        echo "Ping sent\n";
+                    }
 
-                // Якщо це не JSON або порожнє — пропускаємо
-                if (!$data || !isset($data['event'])) {
-                    continue;
+                    $message = $client->receive();
+
+                    if (!$message) {
+                        continue;
+                    }
+
+                    $data = json_decode($message, true);
+
+                    if (!isset($data['event'])) {
+                        continue;
+                    }
+
+                    $event = $data['event'];
+                    $time = date('Y-m-d H:i:s');
+                    $interestingEvents = [
+                        'event:poller:started', // Початок перевірки
+                        'event:poller:finished', // Кінець перевірки
+                        'event:provider:failed', // Провайдер упав
+                        'event:provider:ok', // Провайдер відновився
+                        'event:pon_box_down' // PON-box упав
+                    ];
+
+                    if (in_array($event, $interestingEvents)) {
+                        $this->telegram->sendMessage("Подія: {$event}\n {$time}");
+                    }
                 }
 
-                // 4 фільтруємо по типу події
-                if ($data['event'] === 'pon_box_down') {
-                    $text = "⚠️ **Увага:** подія `pon_box_down`\n\n📅 Час: " . date('Y-m-d H:i:s');
-                    $this->telegram->sendMessage($text);
-                    echo "Подія pon_box_down — повідомлення відправлено.\n";
-                }
+            } catch (Exception $e) {
+                $this->telegram->sendMessage("Помилка WebSocket: " . $e->getMessage());
+                echo "Помилка WebSocket: " . $e->getMessage() . "\n";
+                echo "Перепідключення через 5 секунд \n";
+                sleep(5);
             }
-
-        } catch (Exception $e) {
-            // 5️Якщо не вдалося підключитися — емулюємо подію
-            echo "⚠️ Не вдалося підключитися до WebSocket: {$e->getMessage()}\n";
-            echo "Запускаємо емуляцію події pon_box_down...\n";
-
-            sleep(3);
-            $fakeMessage = "⚠️ Емуляція події: `pon_box_down` (сервер недоступний)";
-            $this->telegram->sendMessage($fakeMessage);
         }
     }
 }

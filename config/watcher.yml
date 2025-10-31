@@ -3,5 +3,5 @@ telegram:
   chat_id: "2067575622"
 
 websocket:
-  url: "ws://162.120.187.48:8088/ws"
-  subscribe_channel: "event:events:*"
+  url: "wss://demo.wildcore.tools/ws"
+  token: "07bbb4ed-d0ee-4a89-899c-885e380e9e39"
