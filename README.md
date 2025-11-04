@@ -1,38 +1,42 @@
-# Wildcore PonBoxDown Notifier
+# 🛰️ Wildcore PonBoxDown Notifier
 
-Простий PHP-скрипт для моніторингу WebSocket системи Wildcore.  
-Надсилає повідомлення у Telegram при події `pon_box_down` або інших важливих подіях мережі.
+Це PHP-додаток, який підключається до системи **Wildcore WebSocket**, відслідковує важливі події мережі та **надсилає повідомлення в Telegram** у режимі реального часу.
 
----
-
-##Що робить скрипт
-
-1. Підключається до WebSocket Wildcore
-2. Слухає події у реальному часі
-3. Відправляє у Telegram повідомлення, якщо:
-    - упав провайдер (`event:provider:failed`)
-    - провайдер відновився (`event:provider:ok`)
-    - почалась або закінчилась перевірка (`event:poller:started`, `event:poller:finished`)
-    - впав PON-бокс (`event:pon_box_down`)
+Також в проєкт інтегровано **веб-дешборд** (`dashboard.php`), де можна переглядати статус роботи та лог-файл безпосередньо в браузері.
 
 ---
 
-## Вимоги
+## ⚙️ Що робить додаток
 
-- PHP **8.2+**
+1. Підключається до **WebSocket** Wildcore.
+2. Логірує всі події у файл `logs/app.log`.
+3. Надсилає повідомлення у **Telegram**, якщо трапляються такі події:
+    - 🟥 `event:provider:failed` — впав провайдер
+    - 🟩 `event:provider:ok` — провайдер відновився
+    - 🟨 `event:poller:started` / `event:poller:finished` — початок або завершення перевірки
+    - 🟥 `event:pon_box_down` — впав PON-бокс
+
+---
+
+## 🔌 Підключення та запуск
+
+### 🧰 Вимоги
+
+Перед початком переконайся, що встановлено:
+- **PHP 8.2+**
 - **Composer**
-- Активний Telegram бот і chat_id
-- (опціонально) Docker
+- Активний **Telegram Bot API Token**
+- Твій **Chat ID** (для отримання повідомлень)
+- *(опціонально)* **Docker**, якщо хочеш запускати в контейнері
 
 ---
 
-## Установка
+### ⚡️ 1. Клонування проєкту
 
 ```bash
 git clone https://github.com/gybich-oleg/Telegram.bot.git
 cd Telegram.bot
-composer install
 
-## Запуск php index.php
+▶️ Запуск через консоль - php index.php
 
-## Через Docker docker compose up -d
+️▶️ Запуск через Docker - docker compose up -d --build

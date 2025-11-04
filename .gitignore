@@ -1,0 +1,12 @@
+# Локальні файли середовища
+.env
+# Composer
+/vendor/
+
+# Логи
+/logs/
+/*.log
+
+# IDE
+/.idea/
+
